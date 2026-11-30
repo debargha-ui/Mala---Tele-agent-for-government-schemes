@@ -5,7 +5,20 @@ finds out which schemes they qualify for, and gets the form filled in from their
 come from DigiLocker (one consent, one OTP) or from a photo taken through a one-time SMS link. Mala reads
 everything back, submits, and confirms by voice and SMS.
 
-## Try it in 30 seconds (no keys, no phone line)
+## Start it with one command
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8000**. The main screen lets you call Mala in your browser: speak (Chrome or Edge),
+type, or use the keypad, and she replies aloud. No keys or `.env` file are needed: the page shows
+"key not set" for the phone line and Claude, and everything else works. DigiLocker and government
+submission are mocked.
+
+Without Docker: `pip install -r requirements.txt && uvicorn mala.server:app --port 8000`.
+
+## Try it in the terminal
 
 ```bash
 pip install -r requirements.txt
@@ -71,6 +84,7 @@ reads document photos with Claude. Without it, Mala uses rules and a mock photo 
 ## Tests
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mala · Government benefits, one phone call away</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  :root { --teal:#1D5C63; --dark:#133E43; --coral:#E2674B; --mint:#CFE6E3; --soft:#3E5D60; --grey:#6B8486; --line:#D3E2E3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'DM Sans', Arial, sans-serif; color:var(--dark); background:#FFFFFF; }
+  header { display:flex; align-items:center; gap:20px; padding:28px 48px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:44px; letter-spacing:-1px; }
+  header p { margin:0; font-size:20px; color:var(--teal); font-weight:500; }
+  main { display:grid; grid-template-columns: minmax(280px, 420px) 1fr; gap:48px; padding:36px 48px 48px; max-width:1400px; margin:0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; padding:24px; } header { padding:20px 24px; } }
+  .eyebrow { font-size:14px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--teal); margin:0 0 10px; }
+  .side h2 { font-size:30px; margin:0 0 14px; line-height:1.15; }
+  .side p, .side li { font-size:17px; line-height:1.5; color:var(--soft); }
+  .side ol { padding-left:22px; margin:0 0 24px; }
+  .status { border-left:5px solid var(--teal); padding:6px 0 6px 18px; margin:20px 0; }
+  .status div { font-size:16px; margin:6px 0; }
+  .off { color:var(--coral); font-weight:700; }
+  .on { color:var(--teal); font-weight:700; }
+  .call { border:2px solid var(--dark); border-radius:28px; display:flex; flex-direction:column; height:min(78vh, 820px); overflow:hidden; }
+  .callbar { display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:2px solid var(--mint); }
+  .callbar b { font-size:22px; }
+  #timer { color:var(--coral); font-weight:700; }
+  #log { flex:1; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:14px; background:#F7FAFA; }
+  .msg { max-width:78%; padding:12px 18px; border-radius:20px; font-size:18px; line-height:1.4; }
+  .mala { align-self:flex-start; background:#FFFFFF; border:2px solid var(--teal); }
+  .me { align-self:flex-end; background:var(--mint); }
+  .who { display:block; font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; color:var(--coral); }
+  .me .who { color:var(--teal); text-align:right; }
+  .note { align-self:center; font-size:15px; color:var(--teal); font-weight:700; background:#EEF4F4; border:2px dashed var(--teal); border-radius:14px; padding:10px 16px; max-width:90%; text-align:center; }
+  .note a { color:var(--coral); }
+  .done { align-self:center; background:var(--coral); color:#FFFFFF; font-weight:700; border-radius:14px; padding:12px 18px; }
+  .controls { border-top:2px solid var(--mint); padding:14px 18px; display:flex; flex-direction:column; gap:10px; background:#FFFFFF; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type=text] { flex:1; min-width:180px; font:inherit; font-size:18px; padding:12px 16px; border:2px solid var(--line); border-radius:14px; }
+  button { font:inherit; font-weight:700; font-size:16px; border-radius:14px; border:2px solid var(--teal); background:#FFFFFF; color:var(--teal); padding:10px 16px; cursor:pointer; }
+  button.primary { background:var(--coral); border-color:var(--coral); color:#FFFFFF; }
+  button.danger { border-color:var(--coral); color:var(--coral); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.chip { font-size:14px; padding:6px 12px; border-radius:999px; }
+  .key { width:44px; padding:8px 0; }
+  #mic.listening { background:var(--coral); color:#FFFFFF; border-color:var(--coral); }
+  .small { font-size:13px; color:var(--grey); }
+  label.toggle { font-size:15px; color:var(--soft); display:flex; gap:6px; align-items:center; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="72" height="72" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#E2674B"/><g transform="translate(18 18) scale(2.5)"><path fill="#FFFFFF" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg>
+  <div><h1>Mala</h1><p>Government benefits, one phone call away</p></div>
+</header>
+<main>
+  <section class="side">
+    <p class="eyebrow">Try Mala in your browser</p>
+    <h2>A voice agent that fills government scheme forms over a phone call</h2>
+    <p>People who can’t read a form pay middlemen ₹500–2,000 to fill it. With Mala they call a number, talk in Hindi, Bengali or Tamil, and she finds the schemes they qualify for and fills in the form from their answers.</p>
+    <ol>
+      <li>Press <b>Call Mala</b>.</li>
+      <li>Answer by speaking (🎤, Chrome works best), typing, or the keypad. Hinglish is fine.</li>
+      <li>Try: “हिंदी”, then “main kisan hoon, do acre zameen hai”, then follow her questions.</li>
+      <li>When she texts a photo link, open it to upload a picture, then come back.</li>
+      <li>Tick <b>Noisy line</b> to hear how she handles a bad connection.</li>
+    </ol>
+    <div class="status">
+      <div>Phone line (Twilio): <span id="st-phone">checking…</span></div>
+      <div>Claude (smarter understanding, photo reading): <span id="st-claude">checking…</span></div>
+    </div>
+    <p class="small">This browser demo runs the same conversation engine as the phone line. DigiLocker and government submission are mocked: any 6-digit OTP works, and nothing is sent to a government portal. Demo numbers are random and start +9199.</p>
+  </section>
+
+  <section class="call" aria-label="Call with Mala">
+    <div class="callbar">
+      <b>📞 Mala</b>
+      <span id="timer">Not connected</span>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div class="controls">
+      <div class="row">
+        <button id="callBtn" class="primary">Call Mala</button>
+        <button id="mic" title="Speak your answer" disabled>🎤 Speak</button>
+        <input id="text" type="text" placeholder="Or type what you’d say…" disabled>
+        <button id="send" disabled>Send</button>
+      </div>
+      <div class="row" id="chips">
+        <span class="small">Quick replies:</span>
+        <button class="chip" data-say="हिंदी" disabled>हिंदी</button>
+        <button class="chip" data-say="main kisan hoon, do acre zameen hai" disabled>main kisan hoon, do acre zameen hai</button>
+        <button class="chip" data-say="haan" disabled>haan</button>
+        <button class="chip" data-say="nahi" disabled>nahi</button>
+        <button class="chip" data-say="smartphone nahi hai" disabled>smartphone nahi hai</button>
+      </div>
+      <div class="row">
+        <span class="small">Keypad:</span>
+        <span id="keys"></span>
+        <span id="keybuf" class="small" style="min-width:90px"></span>
+        <button id="sendKeys" disabled>Send keys</button>
+        <button id="silent" disabled>Stay silent</button>
+        <label class="toggle"><input type="checkbox" id="noisy"> Noisy line</label>
+        <label class="toggle"><input type="checkbox" id="voice" checked> Mala speaks aloud</label>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let phone = localStorage.getItem("malaDemoPhone") || "";
+let lang = "hi-IN", live = false, startedAt = 0, tick = null, poll = null, keybuf = "";
+
+fetch("/api/status").then(r => r.json()).then(s => {
+  $("st-phone").innerHTML = s.phone_line ? '<span class="on">connected</span>' : '<span class="off">key not set</span> (calls by phone are off; this browser demo works)';
+  $("st-claude").innerHTML = s.claude ? '<span class="on">connected</span>' : '<span class="off">key not set</span> (using built-in rules and a sample photo reader)';
+}).catch(() => {});
+
+function add(cls, html, who) {
+  const d = document.createElement("div");
+  d.className = cls;
+  d.innerHTML = (who ? `<span class="who">${who}</span>` : "") + html;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const esc = (t) => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function speak(lines) {
+  if (!$("voice").checked || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const voices = speechSynthesis.getVoices();
+  for (const l of lines) {
+    const u = new SpeechSynthesisUtterance(l.text);
+    u.lang = l.lang;
+    const v = voices.find(v => v.lang === l.lang) || voices.find(v => v.lang.startsWith(l.lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+}
+
+function setLive(on) {
+  live = on;
+  for (const el of document.querySelectorAll("#mic,#text,#send,#sendKeys,#silent,.chip,.key")) el.disabled = !on;
+  if (!recog) $("mic").disabled = true;
+  $("callBtn").textContent = on ? "End call" : "Call Mala";
+  $("callBtn").className = on ? "danger" : "primary";
+  clearInterval(tick);
+  if (on) {
+    startedAt = Date.now();
+    tick = setInterval(() => {
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      $("timer").textContent = `On call · ${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }, 500);
+  } else {
+    $("timer").textContent = "Call ended";
+    clearTimeout(poll);
+  }
+}
+
+function show(r) {
+  phone = r.phone;
+  localStorage.setItem("malaDemoPhone", phone);
+  lang = r.lines.length ? r.lines[r.lines.length - 1].lang : lang;
+  if (r.lines.length) add("msg mala", r.lines.map(l => esc(l.text)).join(" "), "Mala");
+  speak(r.lines);
+  for (const m of r.sms) {
+    if (m.type === "sms") {
+      const linked = esc(m.body).replace(/https?:\/\/[^\s]+?\/(u|d)\/([\w-]+)/g,
+        (_, k, tok) => `<a href="/${k}/${tok}" target="_blank" rel="noopener">open link</a>`);
+      add("note", "📩 SMS to " + esc(m.to) + ": " + linked);
+    } else if (m.type === "otp") {
+      add("note", "🔐 DigiLocker OTP sent (demo: say or type any 6 digits)");
+    } else if (m.type === "callback") {
+      add("note", "📞 Mala will call back once to finish the form");
+    }
+  }
+  const sub = r.applications.filter(a => a.status === "submitted").pop();
+  if (sub && !document.querySelector(`[data-app="${sub.number}"]`)) {
+    add("done", `✅ Application submitted · ${esc(sub.scheme.replace("_", "-").toUpperCase())} · No. ${esc(sub.number)}`);
+    document.querySelector(".done:last-child").dataset.app = sub.number;
+  }
+  if (r.hangup) { setLive(false); return; }
+  // While Mala waits for a photo, the line stays open: check again every few seconds.
+  clearTimeout(poll);
+  if (r.stage === "docs" && r.sub === "camera_wait") poll = setTimeout(() => turn({}), 4000);
+}
+
+async function call(path, body) {
+  const res = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) { add("note", "Something went wrong. Press Call Mala to try again."); setLive(false); throw new Error(res.status); }
+  return res.json();
+}
+
+async function turn(payload) {
+  if (!live) return;
+  if (payload.speech !== undefined && $("noisy").checked) payload.confidence = 0.2;
+  show(await call("/api/demo/turn", {phone, ...payload}));
+}
+
+function say(text) {
+  text = text.trim();
+  if (!text || !live) return;
+  add("msg me", esc(text) + ($("noisy").checked ? ' <span class="small">(noisy line)</span>' : ""), "You");
+  $("text").value = "";
+  turn({speech: text});
+}
+
+$("callBtn").onclick = async () => {
+  if (live) { setLive(false); add("note", "You hung up. Mala saved your progress: press Call Mala to pick up where you left off."); return; }
+  $("log").innerHTML = "";
+  setLive(true);
+  show(await call("/api/demo/start", {phone, fresh: false}));
+};
+$("send").onclick = () => say($("text").value);
+$("text").addEventListener("keydown", e => { if (e.key === "Enter") say($("text").value); });
+for (const c of document.querySelectorAll(".chip")) c.onclick = () => say(c.dataset.say);
+$("silent").onclick = () => { add("note", "(silence)"); turn({}); };
+
+for (const k of "1234567890#") {
+  const b = document.createElement("button");
+  b.className = "key"; b.textContent = k; b.disabled = true;
+  b.onclick = () => { keybuf += k; $("keybuf").textContent = keybuf; };
+  $("keys").appendChild(b);
+}
+$("sendKeys").onclick = () => {
+  if (!keybuf) return;
+  add("msg me", "Pressed " + esc(keybuf.split("").join(" ")), "You");
+  turn({digits: keybuf}); keybuf = ""; $("keybuf").textContent = "";
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+if (SR) {
+  recog = new SR();
+  recog.interimResults = false; recog.maxAlternatives = 1;
+  recog.onresult = e => {
+    const r = e.results[0][0];
+    add("msg me", esc(r.transcript) + ' <span class="small">(spoken)</span>', "You");
+    const payload = {speech: r.transcript};
+    if (r.confidence) payload.confidence = $("noisy").checked ? 0.2 : r.confidence;
+    turn(payload);
+  };
+  recog.onend = () => $("mic").classList.remove("listening");
+  recog.onerror = () => $("mic").classList.remove("listening");
+  $("mic").onclick = () => { speechSynthesis && speechSynthesis.cancel(); recog.lang = lang; $("mic").classList.add("listening"); recog.start(); };
+} else {
+  $("mic").title = "Voice input needs Chrome or Edge. You can type instead.";
+}
+</script>
+</body>
+</html>

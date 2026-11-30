@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.pyc
+.env
+*.db
+uploads
+.pytest_cache
+tests
+demo_transcript.txt

@@ -14,7 +14,7 @@ import html
 import os
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from twilio.request_validator import RequestValidator
 from twilio.twiml.voice_response import Gather, VoiceResponse
 
@@ -218,6 +218,67 @@ async def draft_page(token: str):
     body = (f"<h1>{html.escape(SCHEMES[app_['scheme']]['name'][L])}</h1><table>{''.join(rows)}</table>"
             f"<h1>⚠️ {html.escape(missing)}</h1>")
     return PAGE.format(lang=L, body=body)
+
+
+# ------------------------------------------------------- browser demo
+# The main screen: talk to Mala in the browser, no phone line or keys needed.
+STATIC = os.path.join(os.path.dirname(__file__), "static")
+
+
+@app.get("/", response_class=HTMLResponse)
+async def home():
+    return FileResponse(os.path.join(STATIC, "index.html"))
+
+
+def _demo_reply(s: dict, reply: Reply) -> dict:
+    seen = s.get("outbox_seen", 0)
+    sms = [o for o in services.OUTBOX[seen:] if o.get("to") == s["phone"] and o["type"] in ("sms", "otp", "callback")]
+    s["outbox_seen"] = len(services.OUTBOX)
+    lang = s["lang"] or "hi"
+    langs = reply.say_langs or [lang] * len(reply.say)
+    return {"phone": s["phone"], "lang": lang, "stage": s["stage"], "sub": s.get("sub"),
+            "lines": [{"text": tx, "lang": LANGS[lg]["stt"]} for tx, lg in zip(reply.say, langs)],
+            "listen": reply.listen, "hangup": reply.hangup, "sms": sms,
+            "applications": [{"scheme": a["scheme"], "status": a["status"], "number": a.get("number")}
+                             for a in s["applications"]]}
+
+
+@app.post("/api/demo/start")
+async def demo_start(request: Request):
+    body = await request.json() if request.headers.get("content-length") not in (None, "0") else {}
+    phone = str(body.get("phone") or "")
+    if not (phone.startswith("+9199") and len(phone) == 13 and phone[1:].isdigit()):
+        import random
+        phone = "+9199" + "".join(random.choice("0123456789") for _ in range(8))
+    s = store.load(phone)
+    if body.get("fresh"):
+        s = store.new_session(phone)
+    s["outbox_seen"] = len(services.OUTBOX)
+    reply = MALA.start_call(s)
+    out = _demo_reply(s, reply)
+    store.save(s)
+    return JSONResponse(out)
+
+
+@app.post("/api/demo/turn")
+async def demo_turn(request: Request):
+    body = await request.json()
+    phone = str(body.get("phone", ""))
+    if not phone.startswith("+9199"):
+        raise HTTPException(400, "demo calls use +9199 numbers")
+    s = store.load(phone)
+    conf = body.get("confidence")
+    reply = MALA.turn(s, speech=str(body.get("speech") or "")[:500], digits=str(body.get("digits") or "")[:40],
+                      confidence=float(conf) if conf not in (None, "") else None)
+    out = _demo_reply(s, reply)
+    store.save(s)
+    return JSONResponse(out)
+
+
+@app.get("/api/status")
+async def api_status():
+    return {"phone_line": bool(os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN")),
+            "claude": llm.enabled(), "public_url": services.public_url()}
 
 
 @app.get("/health")
