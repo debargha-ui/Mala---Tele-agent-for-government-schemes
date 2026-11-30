@@ -73,3 +73,7 @@ reads document photos with Claude. Without it, Mala uses rules and a mock photo 
 ```bash
 python -m pytest -q
 ```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
